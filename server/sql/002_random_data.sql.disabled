@@ -1,0 +1,42 @@
+-- Insert randomized sample data that matches the schema.
+-- Safe to run multiple times (it will add rows each run).
+-- UNCOMMENT FOR RANDOM_DATA
+BEGIN;
+
+
+-- Dining spots
+INSERT INTO "dining" (name, street, st, zipcode) VALUES
+('Red Fork Cafe', '123 Main St', 'CA', '94105'),
+('Blue Plate Diner', '45 Oak Ave', 'NY', '10012'),
+('Green Spoon Bistro', '770 Market St', 'CA', '94103'),
+('Harbor Grill', '8 River Rd', 'OR', '97205'),
+('Sunset Cafe', '200 Sunset Blvd', 'FL', '33139')
+ON CONFLICT DO NOTHING;
+
+-- Meals
+INSERT INTO "meal_entry" (meal_name, description, cost, rating) VALUES
+('Margherita Pizza', 'Classic wood-fired pizza', 12.50, 8),
+('Bacon Cheeseburger', 'Beef patty with applewood bacon', 14.25, 9),
+('Caesar Salad', 'Romaine, parmesan, house dressing', 9.75, 7),
+('Seared Salmon', 'Salmon with lemon butter', 18.00, 9),
+('Veggie Bowl', 'Quinoa, roasted veg, tahini', 11.00, 8),
+('Chicken Tacos', 'Three tacos with pico and crema', 13.50, 8)
+ON CONFLICT DO NOTHING;
+
+-- Dine entries (link dining and meals)
+INSERT INTO "dine_entry" (date, dine_id, meal_id) VALUES
+(current_date - 1,  (SELECT dine_id FROM "dining" WHERE name = 'Red Fork Cafe'     LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Margherita Pizza' LIMIT 1)),
+(current_date - 10, (SELECT dine_id FROM "dining" WHERE name = 'Red Fork Cafe'     LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Bacon Cheeseburger' LIMIT 1)),
+(current_date - 5,  (SELECT dine_id FROM "dining" WHERE name = 'Blue Plate Diner'   LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Caesar Salad' LIMIT 1)),
+(current_date - 30, (SELECT dine_id FROM "dining" WHERE name = 'Green Spoon Bistro' LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Veggie Bowl' LIMIT 1)),
+(current_date - 2,  (SELECT dine_id FROM "dining" WHERE name = 'Harbor Grill'       LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Seared Salmon' LIMIT 1)),
+(current_date - 3,  (SELECT dine_id FROM "dining" WHERE name = 'Sunset Cafe'        LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Chicken Tacos' LIMIT 1)),
+(current_date - 7,  (SELECT dine_id FROM "dining" WHERE name = 'Blue Plate Diner'   LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Bacon Cheeseburger' LIMIT 1)),
+(current_date - 14, (SELECT dine_id FROM "dining" WHERE name = 'Red Fork Cafe'     LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Caesar Salad' LIMIT 1)),
+(current_date - 20, (SELECT dine_id FROM "dining" WHERE name = 'Green Spoon Bistro' LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Margherita Pizza' LIMIT 1)),
+(current_date - 4,  (SELECT dine_id FROM "dining" WHERE name = 'Harbor Grill'       LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Bacon Cheeseburger' LIMIT 1)),
+(current_date - 11, (SELECT dine_id FROM "dining" WHERE name = 'Sunset Cafe'        LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Veggie Bowl' LIMIT 1)),
+(current_date - 21, (SELECT dine_id FROM "dining" WHERE name = 'Green Spoon Bistro' LIMIT 1), (SELECT meal_id FROM "meal_entry" WHERE meal_name = 'Seared Salmon' LIMIT 1))
+ON CONFLICT ON CONSTRAINT unique_dine DO NOTHING;
+
+COMMIT;

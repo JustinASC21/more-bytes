@@ -1,0 +1,22 @@
+const { createClient } = require('@supabase/supabase-js');
+
+const supabaseUrl = process.env.SUPABASE_URL;
+const supabaseServiceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+
+if (!supabaseUrl || !supabaseServiceKey) {
+    console.error('Missing Supabase environment variables!');
+    console.error('Required: SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY');
+}
+
+// Server-side client with service role key (bypasses RLS)
+const supabase = createClient(supabaseUrl, supabaseServiceKey, {
+    auth: {
+        autoRefreshToken: false,
+        persistSession: false
+    }
+});
+
+// For admin operations that need to bypass Row Level Security
+const supabaseAdmin = supabase;
+
+module.exports = { supabase, supabaseAdmin };
